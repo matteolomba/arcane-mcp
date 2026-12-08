@@ -120,15 +120,18 @@ async def test_get_project_compose(mcp: Any, httpx_mock: Any) -> None:
 
 @pytest.mark.asyncio
 async def test_get_project_file_uses_workspace_route(mcp: Any, httpx_mock: Any) -> None:
-    """get_project_file reads /workspace/file (v3 moved it off /file)."""
+    """get_project_file reads /workspace/file with relativePath (v3)."""
     httpx_mock.add_response(
         url=f"{BASE}/projects/p1/workspace/file",
         method="GET",
+        match_params={"relativePath": "docker-compose.yml"},
         json={"relativePath": "docker-compose.yml", "content": COMPOSE},
     )
-    result = await call_tool(mcp, "get_project_file", project_id="p1")
+    result = await call_tool(mcp, "get_project_file", project_id="p1", relative_path="docker-compose.yml")
     assert result["data"]["content"] == COMPOSE
-    assert httpx_mock.get_requests()[0].url.path == "/api/agents/0/projects/p1/workspace/file"
+    request = httpx_mock.get_requests()[0]
+    assert request.url.path == "/api/agents/0/projects/p1/workspace/file"
+    assert request.url.params["relativePath"] == "docker-compose.yml"
 
 
 @pytest.mark.asyncio

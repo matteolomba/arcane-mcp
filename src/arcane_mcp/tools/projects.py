@@ -378,12 +378,18 @@ def register(mcp: FastMCP) -> None:
             return {"error": str(e)}
 
     @mcp.tool()
-    async def get_project_file(project_id: str, env_id: str = "0", agent_token: str | None = None) -> Any:
-        """Get the project file content for a Compose project."""
+    async def get_project_file(
+        project_id: str,
+        relative_path: str,
+        env_id: str = "0",
+        agent_token: str | None = None,
+    ) -> Any:
+        """Get a file from the project workspace."""
         client = require_client()
         url = await env_path(env_id, f"/projects/{project_id}/workspace/file")
+        params = {"relativePath": relative_path}
         try:
-            resp = await client.get(url, headers=_build_headers(agent_token))
+            resp = await client.get(url, params=params, headers=_build_headers(agent_token))
             resp.raise_for_status()
             result = resp.json()
             return {
