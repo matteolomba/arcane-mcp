@@ -38,7 +38,7 @@ def register(mcp: FastMCP) -> None:
         """Pull image from registry into environment."""
         client = require_client()
         url = await env_path(env_id, "/images/pull")
-        body = {"repository": repository, "tag": tag}
+        body = {"imageName": repository, "tag": tag}
         try:
             resp = await client.post(url, json=body, headers=_build_headers(agent_token))
             resp.raise_for_status()

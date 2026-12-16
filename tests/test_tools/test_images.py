@@ -84,6 +84,8 @@ async def test_pull_image(mcp: Any, httpx_mock: Any) -> None:
     assert result["success"] is True
     assert result["activityId"] == "a2"
     assert result["logs"] == ["Pulling nginx"]
+    request = httpx_mock.get_requests()[0]
+    assert json.loads(request.content) == {"imageName": "nginx", "tag": "latest"}
 
 
 # ── remove ─────────────────────────────────────────────────────────────
